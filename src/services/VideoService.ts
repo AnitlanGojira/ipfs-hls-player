@@ -68,9 +68,9 @@ class VideoService {
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
       // Desarrollo local: usa proxy de Vite
       return 'http://localhost:3000';
-    } else if (hostname.includes('vercel.app') || hostname.includes('tu-dominio.com')) {
-      // Vercel: usa rewrites (mismo origen)
-      return window.location.origin;
+    } else if (hostname.includes('vercel.app')) {
+      // Vercel: usar Cloudflare Worker como proxy
+      return 'https://ipfs-hls-proxy.animeton-gojira.workers.dev';
     } else {
       // VPS u otros: directo al backend
       return 'http://216.238.88.168:3001';
