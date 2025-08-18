@@ -1,111 +1,448 @@
-.App {
-  text-align: center;
-  min-height: 100vh;
-  background-color: #f5f5f5;
+/* ========================================
+   ESTILOS GLOBALES
+   ======================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========================================
+   HEADER
+   ======================================== */
+
 .App-header {
-  background-color: #282c34;
-  padding: 20px;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
   color: white;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .App-header h1 {
-  margin: 0 0 10px 0;
-  font-size: 2rem;
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
+
+.header-subtitle {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 1rem;
+}
+
+.p2p-status-header {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  backdrop-filter: blur(10px);
+}
+
+.p2p-indicator {
+  font-weight: bold;
+}
+
+.p2p-indicator.connected {
+  color: #4ade80;
+}
+
+.p2p-indicator.disconnected {
+  color: #f87171;
+}
+
+/* ========================================
+   MAIN CONTENT
+   ======================================== */
 
 .App-main {
-  padding: 40px 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.video-input {
-  margin-bottom: 30px;
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.video-input input {
-  padding: 12px 16px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-  min-width: 300px;
-  max-width: 500px;
   flex: 1;
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
 }
 
-.video-input input:focus {
-  outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+/* ========================================
+   VIDEO LIST
+   ======================================== */
+
+.video-list-container {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
 }
 
-.video-input button {
-  padding: 12px 24px;
-  background-color: #007bff;
+.video-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f1f5f9;
+}
+
+.video-list-header h2 {
+  color: #1e293b;
+  font-size: 1.8rem;
+}
+
+.network-status {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.video-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.video-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border-color: #3b82f6;
+}
+
+.video-thumbnail {
+  position: relative;
+  height: 200px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.video-card:hover .play-overlay {
+  opacity: 1;
+}
+
+.play-icon {
+  font-size: 3rem;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.video-duration {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.video-info {
+  padding: 1.5rem;
+}
+
+.video-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.video-description {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.video-metadata {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.resolution {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.status {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.status.checking {
+  color: #f59e0b;
+}
+
+.status.p2p-available {
+  color: #10b981;
+}
+
+.status.backend-only {
+  color: #3b82f6;
+}
+
+.video-hash {
+  font-family: 'Courier New', monospace;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+/* ========================================
+   HLS PLAYER
+   ======================================== */
+
+.hls-player-container {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.player-header {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: white;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.video-info h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.video-info p {
+  opacity: 0.9;
+  line-height: 1.5;
+}
+
+.close-button {
+  background: rgba(255, 255, 255, 0.2);
   color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 16px;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  font-weight: bold;
+  transition: background 0.3s ease;
 }
 
-.video-input button:hover {
-  background-color: #0056b3;
+.close-button:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
-.ipfs-status {
-  padding: 8px 16px;
+.player-status-bar {
+  background: #f8fafc;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.status-left .error {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.status-left .status {
+  color: #059669;
+  font-weight: bold;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stream-mode {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.switch-p2p-button {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
   border-radius: 6px;
-  font-weight: 500;
-  display: inline-block;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: bold;
+  transition: background 0.3s ease;
 }
 
-.ipfs-status.connecting {
-  background-color: #fff3cd;
-  color: #856404;
+.switch-p2p-button:hover {
+  background: #059669;
 }
 
-.ipfs-status.connected {
-  background-color: #d4edda;
-  color: #155724;
+.video-container {
+  padding: 1.5rem;
+  background: #000;
 }
 
-.ipfs-status.error {
-  background-color: #f8d7da;
-  color: #721c24;
+.video-metadata {
+  padding: 1.5rem;
+  background: #f8fafc;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
 }
 
-.hls-player {
-  margin-top: 30px;
+.metadata-item {
+  font-size: 0.9rem;
 }
 
-.player-status {
-  margin-bottom: 15px;
-  padding: 10px;
-  border-radius: 6px;
-  font-weight: 500;
+.metadata-item strong {
+  color: #374151;
+  display: block;
+  margin-bottom: 0.25rem;
 }
 
-.player-status .status {
-  background-color: #e7f3ff;
-  color: #0066cc;
+.metadata-item code {
+  background: #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  word-break: break-all;
 }
 
-.player-status .error {
-  background-color: #f8d7da;
-  color: #721c24;
+.p2p-connected {
+  color: #10b981;
+  font-weight: bold;
 }
 
-video {
+.p2p-disconnected {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+/* ========================================
+   LOADING & ERROR STATES
+   ======================================== */
+
+.loading, .error, .no-videos {
+  text-align: center;
+  padding: 3rem;
+  color: #64748b;
+}
+
+.loading h2, .error h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.retry-button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 1rem;
+  transition: background 0.3s ease;
+}
+
+.retry-button:hover {
+  background: #2563eb;
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.App-footer {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: white;
+  text-align: center;
+  padding: 1.5rem;
+  margin-top: auto;
+}
+
+.App-footer p {
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+  .App-header {
+    padding: 1.5rem;
+  }
+  
+  .App-header h1 {
+    font-size: 2rem;
+  }
+  
+  .App-main {
+    padding: 1rem;
+  }
+  
+  .video-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .player-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .player-status-bar {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  
+  .video-metadata {
+    grid-template-columns: 1fr;
+  }
 }

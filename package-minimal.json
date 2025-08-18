@@ -1,0 +1,26 @@
+{
+  "name": "ipfs-hls-player",
+  "version": "1.0.0",
+  "description": "IPFS HLS Video Player",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "helia": "^5.5.1",
+    "@helia/unixfs": "^5.1.0",
+    "multiformats": "^13.4.0",
+    "hls.js": "^1.6.10"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.79",
+    "@types/react-dom": "^18.2.25",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.4",
+    "@vitejs/plugin-react": "^4.3.1"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
