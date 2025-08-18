@@ -197,22 +197,26 @@ class VideoService {
         }
       });
       
-      // Asegurar que la URL use HTTPS y la IP del VPS correcta
+      // Normalizar la URL del gateway a mismo origen HTTPS bajo /ipfs/
       let streamUrl = response.data.stream_url;
-      
-      // Reemplazar localhost/127.0.0.1 con IP del VPS
-      if (streamUrl.includes('localhost') || streamUrl.includes('127.0.0.1')) {
-        streamUrl = streamUrl.replace(/localhost|127\.0\.0\.1/, '216.238.88.168');
+      try {
+        const ipfsIndex = streamUrl.indexOf('/ipfs/');
+        if (ipfsIndex !== -1) {
+          // Mantener únicamente el path a partir de /ipfs/
+          const ipfsPath = streamUrl.substring(ipfsIndex);
+          const origin = window.location.origin; // p.ej. https://216.238.88.168
+          streamUrl = `${origin}${ipfsPath}`;
+        } else {
+          // Si por alguna razón no contiene /ipfs/, al menos forzar HTTPS si estamos en HTTPS
+          if (window.location.protocol === 'https:' && streamUrl.startsWith('http:')) {
+            streamUrl = streamUrl.replace('http:', 'https:');
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo normalizar streamUrl, se usa el valor original:', e);
       }
       
-      // CRÍTICO: Forzar HTTPS para evitar Mixed Content en VPS
-      if (window.location.protocol === 'https:' && streamUrl.startsWith('http:')) {
-        streamUrl = streamUrl.replace('http:', 'https:');
-        // Cambiar puerto 8080 (HTTP) por 8443 (HTTPS) si existe
-        streamUrl = streamUrl.replace(':8080', ':8443');
-      }
-      
-      console.log(` URL de streaming corregida: ${streamUrl}`);
+      console.log(` URL de streaming corregida (mismo origen /ipfs/): ${streamUrl}`);
       return { ...response.data, stream_url: streamUrl };
       
     } catch (error) {
