@@ -134,17 +134,34 @@ class VideoService {
   async getVideos(limit: number = 10, offset: number = 0): Promise<VideoListResponse> {
     try {
       console.log('📡 Obteniendo videos del backend...');
+      console.log('🔗 API Base URL:', this.apiBaseUrl);
+      console.log('🌐 Full URL:', `${this.apiBaseUrl}/api/videos`);
       
       const response = await axios.get(`${this.apiBaseUrl}/api/videos`, {
         params: { limit, offset },
-        timeout: 5000
+        timeout: 10000,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
       });
       
+      console.log('📊 Response status:', response.status);
+      console.log('📋 Response headers:', response.headers);
+      console.log('📦 Response data:', response.data);
       console.log(`✅ ${response.data.videos.length} videos obtenidos del backend`);
       return response.data;
       
     } catch (error) {
       console.error('❌ Error obteniendo videos del backend:', error);
+      if (axios.isAxiosError(error)) {
+        console.error('🔍 Axios error details:');
+        console.error('- Status:', error.response?.status);
+        console.error('- Status text:', error.response?.statusText);
+        console.error('- Headers:', error.response?.headers);
+        console.error('- Data:', error.response?.data);
+        console.error('- Config URL:', error.config?.url);
+      }
       
       // TODO: Implementar fallback P2P para discovery de contenido
       throw new Error('Backend no disponible y P2P discovery no implementado aún');
