@@ -69,8 +69,8 @@ class VideoService {
       // Desarrollo local: usa proxy de Vite
       return 'http://localhost:3000';
     } else if (hostname.includes('vercel.app')) {
-      // Vercel: usar Cloudflare Worker como proxy
-      return 'https://ipfs-hls-proxy.animeton-gojira.workers.dev';
+      // Vercel: conectar directo al backend (requiere CORS en backend)
+      return 'http://216.238.88.168:3001';
     } else {
       // VPS u otros: directo al backend
       return 'http://216.238.88.168:3001';
