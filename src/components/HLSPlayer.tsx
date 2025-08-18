@@ -70,14 +70,23 @@ const HLSPlayer: React.FC<HLSPlayerProps> = ({ video, onClose }) => {
 
     cleanup();
 
+    console.log(`🔄 Inicializando HLS en modo ${mode} con URL: ${streamUrl}`);
+
     const hls = new Hls({
-      debug: false,
+      debug: true, // Activar debug para diagnóstico
       enableWorker: true,
       lowLatencyMode: false,
       backBufferLength: 90,
       maxBufferLength: 30,
       maxMaxBufferLength: 600,
       maxBufferSize: 60 * 1000 * 1000, // 60MB
+      // Configuración de red más tolerante
+      manifestLoadingTimeOut: 20000, // 20 segundos para manifest
+      manifestLoadingMaxRetry: 3,
+      levelLoadingTimeOut: 20000, // 20 segundos para niveles
+      levelLoadingMaxRetry: 2,
+      fragLoadingTimeOut: 30000, // 30 segundos para fragmentos
+      fragLoadingMaxRetry: 3,
     });
 
     hlsRef.current = hls;
@@ -92,17 +101,37 @@ const HLSPlayer: React.FC<HLSPlayerProps> = ({ video, onClose }) => {
 
     hls.on(Hls.Events.ERROR, async (event, data) => {
       console.error(`❌ Error HLS (${mode}):`, data);
+      console.error(`🔍 Error details - Type: ${data.type}, Details: ${data.details}, Fatal: ${data.fatal}`);
 
       if (data.fatal) {
         switch (data.type) {
           case Hls.ErrorTypes.NETWORK_ERROR:
-            console.log('🔄 Error de red, intentando recuperar...');
+            console.log(`🔄 Error de red en ${mode}, detalles: ${data.details}`);
             
-            // Si estamos en modo backend y hay P2P disponible, cambiar
-            if (mode === 'backend' && p2pStatus.connected) {
-              console.log('🌐 Cambiando a P2P por error de red...');
-              await attemptP2PFallback();
+            // Para backend, esperar más tiempo antes de cambiar a P2P
+            if (mode === 'backend') {
+              console.log('⏳ Esperando antes de cambiar a P2P...');
+              
+              // Intentar recuperar primero
+              try {
+                hls.startLoad();
+                
+                // Esperar 10 segundos antes de cambiar a P2P
+                setTimeout(async () => {
+                  if (p2pStatus.connected && hlsRef.current === hls) {
+                    console.log('🌐 Timeout alcanzado, cambiando a P2P...');
+                    await attemptP2PFallback();
+                  }
+                }, 10000);
+                
+              } catch (retryError) {
+                console.error('❌ Error en retry, cambiando a P2P:', retryError);
+                if (p2pStatus.connected) {
+                  await attemptP2PFallback();
+                }
+              }
             } else {
+              // Para P2P, solo reintentar
               hls.startLoad();
             }
             break;
@@ -113,11 +142,15 @@ const HLSPlayer: React.FC<HLSPlayerProps> = ({ video, onClose }) => {
             break;
 
           default:
+            console.error(`❌ Error fatal no manejado en ${mode}: ${data.details}`);
             setError(`Error fatal en ${mode}: ${data.details}`);
             
-            // Intentar P2P si backend falla
+            // Solo cambiar a P2P después de intentos
             if (mode === 'backend' && p2pStatus.connected) {
-              await attemptP2PFallback();
+              console.log('🌐 Error fatal en backend, intentando P2P...');
+              setTimeout(async () => {
+                await attemptP2PFallback();
+              }, 5000);
             }
             break;
         }

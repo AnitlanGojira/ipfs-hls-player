@@ -197,10 +197,19 @@ class VideoService {
         }
       });
       
-      // Asegurar que la URL use la IP del VPS, no localhost
+      // Asegurar que la URL use HTTPS y la IP del VPS correcta
       let streamUrl = response.data.stream_url;
+      
+      // Reemplazar localhost/127.0.0.1 con IP del VPS
       if (streamUrl.includes('localhost') || streamUrl.includes('127.0.0.1')) {
         streamUrl = streamUrl.replace(/localhost|127\.0\.0\.1/, '216.238.88.168');
+      }
+      
+      // CRÍTICO: Forzar HTTPS para evitar Mixed Content en VPS
+      if (window.location.protocol === 'https:' && streamUrl.startsWith('http:')) {
+        streamUrl = streamUrl.replace('http:', 'https:');
+        // Cambiar puerto 8080 (HTTP) por 8443 (HTTPS) si existe
+        streamUrl = streamUrl.replace(':8080', ':8443');
       }
       
       console.log(` URL de streaming corregida: ${streamUrl}`);
