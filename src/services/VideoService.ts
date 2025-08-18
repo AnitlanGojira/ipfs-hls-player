@@ -71,6 +71,9 @@ class VideoService {
     } else if (hostname.includes('vercel.app')) {
       // Vercel: conectar a backend VPS via HTTPS
       return 'https://216.238.88.168';
+    } else if (hostname === '216.238.88.168') {
+      // VPS frontend: conectar a backend local
+      return 'http://localhost:3001';
     } else {
       // VPS u otros: directo al backend
       return 'http://216.238.88.168:3001';
